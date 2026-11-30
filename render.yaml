@@ -1,11 +1,10 @@
 services:
   - type: web
-    name: cafeteria-backend
+    name: cafeteria
     runtime: node
     plan: free
-    rootDir: backend
-    buildCommand: npm ci --include=dev && npm run build
-    startCommand: npm start
+    buildCommand: npm --prefix frontend ci && npm --prefix frontend run build && npm --prefix backend ci --include=dev && npm --prefix backend run build
+    startCommand: npm --prefix backend start
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -20,23 +19,9 @@ services:
         value: "true"
       - key: JWT_SECRET
         sync: false
-      - key: CORS_ORIGIN
-        sync: false
+      - key: VITE_API_URL
+        value: /api
       - key: PAYMENT_PROVIDER
         value: mock
       - key: MAIL_PROVIDER
         value: console
-
-  - type: web
-    name: cafeteria-frontend
-    runtime: static
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    staticPublishPath: dist
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: VITE_API_URL
-        sync: false

@@ -2,8 +2,7 @@
 
 ## Arquitectura
 
-- **Backend**: Render Web Service, `backend/`, Node.
-- **Frontend**: Render Static Site, `frontend/`, Vite build a `dist`.
+- **Servicio único**: Render Web Service que compila `frontend/` (Vite) y `backend/` (Express); Express sirve la API en `/api` y el build estático del frontend con fallback SPA en el mismo origen (sin CORS).
 - **Base de datos**: TiDB Cloud Serverless (MySQL-compatible), TLS requerido.
 
 ## 1. TiDB Cloud
@@ -69,7 +68,6 @@ $env:DATABASE_URL='mysql://<PREFIX>.cafeteria_app:<PASSWORD_URL_ENCODED>@<HOST>.
 $env:DATABASE_SSL='true'
 $env:DATABASE_SSL_CA=(Get-Content -Raw -Path '<RUTA_CA_PEM>').Replace("`r`n","\n").Replace("`n","\n")
 $env:JWT_SECRET='<SECRETO_LARGO>'
-$env:CORS_ORIGIN='https://<FRONTEND_ONRENDER>.onrender.com'
 $env:SEED_ADMIN_EMAIL='<EMAIL>'; $env:SEED_ADMIN_PASSWORD='<PASS>'
 $env:SEED_CAJERO_EMAIL='<EMAIL>'; $env:SEED_CAJERO_PASSWORD='<PASS>'
 $env:SEED_COCINERO_EMAIL='<EMAIL>'; $env:SEED_COCINERO_PASSWORD='<PASS>'
@@ -80,14 +78,16 @@ Limpia las variables al terminar. El seed omite cuentas que ya existan.
 
 ## 4. Render
 
-`render.yaml` ya define backend y frontend.
+`render.yaml` define **un solo servicio** (backend + frontend en el mismo origen).
 
-### Backend
+### Servicio
 
-- Root: `backend`
-- Build: `npm ci --include=dev && npm run build`
-- Start: `npm start`
+- Repo: `friiiAn/Cafeteria`, rama `deployment-preparation`.
+- Root Directory: **vacío** (raíz del repo).
+- Build: `npm --prefix frontend ci && npm --prefix frontend run build && npm --prefix backend ci --include=dev && npm --prefix backend run build`
+- Start: `npm --prefix backend start`
 - Health: `/api/health`
+- Plan: Free.
 
 Vars:
 
@@ -99,23 +99,19 @@ Vars:
 | `DATABASE_SSL_CA` | PEM de TiDB en una línea con `\n` |
 | `DATABASE_SSL_REJECT_UNAUTHORIZED` | `true` |
 | `JWT_SECRET` | secreto largo |
-| `CORS_ORIGIN` | `https://<frontend>.onrender.com` |
+| `VITE_API_URL` | `/api` (mismo origen) |
 | `PAYMENT_PROVIDER` | `mock` |
 | `MAIL_PROVIDER` | `console` |
 
-### Frontend
+`CORS_ORIGIN` no se necesita: frontend y API comparten dominio.
 
-- Root: `frontend`
-- Build: `npm ci && npm run build`
-- Publish: `dist`
-- Rewrite SPA: `/* -> /index.html`
-
-Var: `VITE_API_URL=https://<backend>.onrender.com/api` (antes del build).
+El build de frontend debe ocurrir **antes** del build de backend (`VITE_API_URL` se inyecta en tiempo de build y Express sirve `frontend/dist`).
 
 ## 5. Validación
 
-- `GET https://<backend>/api/health` => `{"status":"ok","database":"ok"}`.
-- Login admin/cajero/cocinero.
+- `GET https://<SERVICIO>.onrender.com/api/health` => `{"status":"ok","database":"ok"}`.
+- `GET https://<SERVICIO>.onrender.com/` => HTML del frontend (SPA).
+- Login admin/cajero/cocinero desde el mismo dominio.
 - Crear pedido, cobrar, avanzar en cocina.
 - Confirmar que el usuario app solo tiene DML.
 - Rotar la contraseña expuesta en chat y eliminar usuarios no usados.
