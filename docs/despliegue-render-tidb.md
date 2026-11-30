@@ -84,7 +84,7 @@ Limpia las variables al terminar. El seed omite cuentas que ya existan.
 
 - Repo: `friiiAn/Cafeteria`, rama `deployment-preparation`.
 - Root Directory: **vacío** (raíz del repo).
-- Build: `npm --prefix frontend ci && npm --prefix frontend run build && npm --prefix backend ci --include=dev && npm --prefix backend run build`
+- Build: `npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend ci --include=dev && npm --prefix backend run build`
 - Start: `npm --prefix backend start`
 - Health: `/api/health`
 - Plan: Free.
