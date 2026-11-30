@@ -9,6 +9,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: TZ
+        value: America/Mexico_City
       - key: DATABASE_URL
         sync: false
       - key: DATABASE_SSL
