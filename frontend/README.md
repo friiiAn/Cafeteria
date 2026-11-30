@@ -5,8 +5,8 @@ Anticipados. Organiza las vistas por rol mediante rutas protegidas con JWT.
 
 ## Requisitos
 
-- Node.js LTS y npm.
-- El backend corriendo en `http://localhost:3000` (o ajustar `VITE_API_URL`).
+- Node.js `>=22.12.0` y npm.
+- El backend corriendo y `VITE_API_URL` configurada; no hay fallback a `localhost` en producción.
 
 ## Configuración
 
@@ -16,7 +16,9 @@ copy .env.example .env
 
 | Variable | Descripción | Ejemplo |
 |----------|-------------|---------|
-| `VITE_API_URL` | URL base de la API | `http://localhost:3000/api` |
+| `VITE_API_URL` | URL base de la API; configurada en tiempo de compilación | `http://localhost:3000/api` |
+
+Vite incorpora `VITE_API_URL` al bundle durante `npm run build`; si cambia su valor, vuelve a compilar antes de desplegar.
 
 ## Comandos
 

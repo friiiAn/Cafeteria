@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { ETIQUETA_ROL, type PedidoEntrega, type PedidoResumen, type Rol } from "../../types";
 import { api } from "../../lib/apiClient";
@@ -85,14 +85,14 @@ function usePedidoListo(activo: boolean): boolean {
 
 export function AppLayout() {
   const { usuario, logout } = useAuth();
-  const location = useLocation();
   const [menuAbierto, setMenuAbierto] = useState(false);
 
   const cerrar = useCallback(() => setMenuAbierto(false), []);
 
   useEffect(() => {
-    setMenuAbierto((prev) => (prev ? false : prev));
-  }, [location.pathname]);
+    window.addEventListener("popstate", cerrar);
+    return () => window.removeEventListener("popstate", cerrar);
+  }, [cerrar]);
 
   const esCajero = usuario?.rol === "cajero";
   const esCliente = usuario?.rol === "usuario";
@@ -144,6 +144,7 @@ export function AppLayout() {
             key={enlace.ruta}
             to={enlace.ruta}
             end={enlace.end}
+            onClick={cerrar}
             className={({ isActive }) =>
               cn(
                 "flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium",

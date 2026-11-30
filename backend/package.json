@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "API REST del Sistema de Pedidos Anticipados - Cafetería ITSH",
   "type": "module",
-  "main": "dist/server.js",
+  "main": "dist/src/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js",
+    "start": "node dist/src/server.js",
     "seed": "tsx scripts/seed-usuarios.ts",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -16,6 +16,9 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",

@@ -7,16 +7,41 @@ Scripts SQL para crear y sembrar la base de datos del **Sistema de Pedidos Antic
 - MySQL 8.0+ instalado y el servicio de MySQL corriendo.
 - Base de datos `cafe_itsh` y usuario `cafe_admin` creados (ver abajo si aún no existen).
 
-## Conexión
+## Conexión local de ejemplo
 
-Los datos de acceso:
+Los datos de acceso locales de ejemplo:
 
 | Dato | Valor |
 |------|-------|
 | Servidor | `127.0.0.1:3306` |
 | Base de datos | `cafe_itsh` |
 | Usuario | `cafe_admin` |
-| Contraseña | `cafeContra` |
+| Contraseña | `<PASSWORD_DB_LOCAL>` |
+
+Sustituye los placeholders por valores locales de prueba; no reutilices estas credenciales en OCI, Render ni Vercel. Los comandos con `-p` piden la contraseña por prompt para no dejarla en el historial.
+
+## Conexión remota con TLS
+
+Para MySQL HeatWave detrás de OCI Network Load Balancer:
+
+- Servidor: `<NLB_HOST>`, el mismo host usado en `DATABASE_URL`.
+- Puerto: `3306`.
+- Base de datos: `<BD>`.
+- Usuario: `<USUARIO_MIGRACIONES>`.
+- CA: `<CA_PEM_FILE>`.
+- El certificado del DB System debe tener un SAN DNS o IP que coincida exactamente con `<NLB_HOST>`.
+
+Ejemplo en PowerShell, pidiendo la contraseña por prompt en lugar de ponerla en la línea de comandos:
+
+```powershell
+Get-Content migrations\001_crear_esquema.sql -Raw | mysql --default-character-set=utf8mb4 --ssl-mode=VERIFY_IDENTITY --ssl-ca=<CA_PEM_FILE> -u <USUARIO_MIGRACIONES> -p -h <NLB_HOST> -P 3306 <BD>
+```
+
+Repite con `002`, `003` y `004` en orden. En CMD, sustituye el pipe por `< migrations\001_crear_esquema.sql`.
+
+Después de crear el esquema, usa un usuario distinto con privilegios mínimos para la aplicación; el usuario de migraciones necesita privilegios de DDL y triggers solo durante esta operación.
+
+Si la validación de identidad falla, revisa DNS, SAN y CA antes de continuar. No uses `--ssl-mode=REQUIRED` ni desactives la verificación como solución.
 
 ## Crear la base de datos y el usuario (una sola vez)
 
@@ -25,8 +50,8 @@ Con un usuario administrador (por ejemplo `root`):
 ```sql
 CREATE DATABASE IF NOT EXISTS cafe_itsh
   CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS 'cafe_admin'@'localhost' IDENTIFIED BY 'cafeContra';
-CREATE USER IF NOT EXISTS 'cafe_admin'@'127.0.0.1' IDENTIFIED BY 'cafeContra';
+CREATE USER IF NOT EXISTS 'cafe_admin'@'localhost' IDENTIFIED BY '<PASSWORD_DB_LOCAL>';
+CREATE USER IF NOT EXISTS 'cafe_admin'@'127.0.0.1' IDENTIFIED BY '<PASSWORD_DB_LOCAL>';
 GRANT ALL PRIVILEGES ON cafe_itsh.* TO 'cafe_admin'@'localhost';
 GRANT ALL PRIVILEGES ON cafe_itsh.* TO 'cafe_admin'@'127.0.0.1';
 FLUSH PRIVILEGES;
@@ -40,19 +65,19 @@ Desde la carpeta del proyecto, en PowerShell o CMD. El cliente `mysql` está en
 **PowerShell** (la redirección `<` no existe en PowerShell; usa `Get-Content` + pipe):
 
 ```powershell
-Get-Content migrations\001_crear_esquema.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh
-Get-Content migrations\002_seed_inicial.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh
-Get-Content migrations\003_pago_metodo_tarjeta.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh
-Get-Content migrations\004_notificacion_seguimiento.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh
+Get-Content migrations\001_crear_esquema.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh
+Get-Content migrations\002_seed_inicial.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh
+Get-Content migrations\003_pago_metodo_tarjeta.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh
+Get-Content migrations\004_notificacion_seguimiento.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh
 ```
 
 **CMD**:
 
 ```bat
-mysql --default-character-set=utf8mb4 -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh < migrations\001_crear_esquema.sql
-mysql --default-character-set=utf8mb4 -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh < migrations\002_seed_inicial.sql
-mysql --default-character-set=utf8mb4 -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh < migrations\003_pago_metodo_tarjeta.sql
-mysql --default-character-set=utf8mb4 -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh < migrations\004_notificacion_seguimiento.sql
+mysql --default-character-set=utf8mb4 -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh < migrations\001_crear_esquema.sql
+mysql --default-character-set=utf8mb4 -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh < migrations\002_seed_inicial.sql
+mysql --default-character-set=utf8mb4 -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh < migrations\003_pago_metodo_tarjeta.sql
+mysql --default-character-set=utf8mb4 -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh < migrations\004_notificacion_seguimiento.sql
 ```
 
 Alternativa con `source` desde el propio cliente:
@@ -91,7 +116,7 @@ ese bloque del `001`.
 ## Verificar que todo quedó bien
 
 ```bash
-mysql -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh -e "SHOW TABLES;"
+mysql -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh -e "SHOW TABLES;"
 ```
 
 Debe mostrar 11 tablas: `estado_pedido`, `menu_dia`, `notificacion`, `pago`, `pedido`, `pedido_detalle`, `pedido_estado_historial`, `platillo`, `rol`, `transicion_estado`, `usuario`.
@@ -99,7 +124,7 @@ Debe mostrar 11 tablas: `estado_pedido`, `menu_dia`, `notificacion`, `pago`, `pe
 Ver el menú de ejemplo del día:
 
 ```bash
-mysql -u cafe_admin -pcafeContra -h 127.0.0.1 -P 3306 cafe_itsh -e "SELECT md.fecha, p.nombre, md.precio, md.especial FROM menu_dia md JOIN platillo p ON p.id = md.platillo_id ORDER BY p.nombre;"
+mysql -u cafe_admin -p -h 127.0.0.1 -P 3306 cafe_itsh -e "SELECT md.fecha, p.nombre, md.precio, md.especial FROM menu_dia md JOIN platillo p ON p.id = md.platillo_id ORDER BY p.nombre;"
 ```
 
 ## Notas

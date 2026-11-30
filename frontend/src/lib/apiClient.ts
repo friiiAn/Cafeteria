@@ -1,4 +1,11 @@
-const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:3000/api";
+const API_URL = import.meta.env.VITE_API_URL;
+
+function buildUrl(path: string): string {
+  if (!API_URL) {
+    throw new Error("VITE_API_URL no está configurada");
+  }
+  return `${API_URL.replace(/\/$/, "")}${path}`;
+}
 
 export const TOKEN_KEY = "cafeteria.token";
 
@@ -44,7 +51,7 @@ async function request<T>(
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetch(buildUrl(path), {
     method,
     headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,

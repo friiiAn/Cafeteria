@@ -1,7 +1,26 @@
 import mysql from "mysql2/promise";
 import { env } from "../config/env.js";
 
-export const pool = mysql.createPool(env.DATABASE_URL);
+const databaseUrl = new URL(env.DATABASE_URL);
+const host = databaseUrl.hostname.replace(/^\[|\]$/g, "");
+
+const ssl = env.DATABASE_SSL_CA
+  ? {
+      ca: env.DATABASE_SSL_CA.replace(/\\n/gm, "\n"),
+      rejectUnauthorized: env.DATABASE_SSL_REJECT_UNAUTHORIZED,
+      verifyIdentity: true,
+    }
+  : undefined;
+
+export const pool = mysql.createPool({
+  host,
+  port: Number(databaseUrl.port || "3306"),
+  user: decodeURIComponent(databaseUrl.username),
+  password: decodeURIComponent(databaseUrl.password),
+  database: decodeURIComponent(databaseUrl.pathname.replace(/^\//, "")) || undefined,
+  waitForConnections: true,
+  ssl,
+});
 
 export type DbExecutor = Pick<mysql.Pool, "query" | "execute">;
 

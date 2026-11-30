@@ -4,7 +4,7 @@ API REST del Sistema de Pedidos Anticipados (Node.js LTS + Express + TypeScript 
 
 ## Requisitos
 
-- Node.js LTS y npm.
+- Node.js `>=22.12.0` y npm.
 - MySQL 8.0+ con la base `cafe_itsh` (ver `../docs/ejecutar-migraciones.md`).
 
 ## Configuración
@@ -22,9 +22,11 @@ API REST del Sistema de Pedidos Anticipados (Node.js LTS + Express + TypeScript 
    | `NODE_ENV` | Entorno | `development` |
    | `PORT` | Puerto de la API | `3000` |
    | `DATABASE_URL` | Cadena de conexión MySQL | `mysql://cafe_admin:cafeContra@127.0.0.1:3306/cafe_itsh` |
+   | `DATABASE_SSL_CA` | PEM de la CA de MySQL con `\n` escapados | (secreto; obligatorio en producción) |
+   | `DATABASE_SSL_REJECT_UNAUTHORIZED` | Verificación de certificado TLS; `false` no está permitido | `true` |
    | `JWT_SECRET` | Clave de firma de JWT | (secreto) |
    | `JWT_EXPIRES_IN` | Vigencia del token | `8h` |
-   | `CORS_ORIGIN` | Origen permitido (frontend) | `http://localhost:5173` |
+   | `CORS_ORIGIN` | Orígenes permitidos separados por coma | `http://localhost:5173` |
    | `PAYMENT_PROVIDER` | Proveedor de pago (`mock` en desarrollo) | `mock` |
    | `PAYMENT_API_KEY` | Clave del proveedor (vacía con `mock`) | (secreto) |
    | `MIN_LEAD_MINUTES` | Anticipación mínima de un pedido | `10` |
@@ -32,6 +34,8 @@ API REST del Sistema de Pedidos Anticipados (Node.js LTS + Express + TypeScript 
    | `MAIL_FROM` | Remitente de las notificaciones | `Cafetería ITSH <no-reply@itsh.edu.mx>` |
    | `NOTIFICACION_MAX_INTENTOS` | Reintentos máximos de envío | `5` |
    | `NOTIFICACION_POLL_MS` | Frecuencia del worker de notificaciones (ms; `0` lo desactiva) | `15000` |
+
+En producción, `DATABASE_SSL_CA` es obligatoria y la verificación de identidad TLS no puede desactivarse. Consulta `../docs/despliegue-gratuito.md`.
 
 ## Comandos
 
