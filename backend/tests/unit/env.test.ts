@@ -50,10 +50,32 @@ describe("config/env", () => {
     expect(modulo.env.DATABASE_SSL).toBe(false);
   });
 
-  it("exige CA cuando DATABASE_SSL=true fuera de producción", async () => {
-    await expect(cargarEnv({ DATABASE_SSL: "true" })).rejects.toThrow(
-      "DATABASE_SSL_CA es obligatorio cuando DATABASE_SSL=true",
-    );
+  it("usa la CA empaquetada cuando DATABASE_SSL_CA no está definida", async () => {
+    const modulo = await cargarEnv({ DATABASE_SSL: "true" });
+
+    expect(modulo.env.DATABASE_SSL).toBe(true);
+    expect(modulo.env.DATABASE_SSL_CA).toContain("BEGIN CERTIFICATE");
+    expect(modulo.env.DATABASE_SSL_CA_ORIGEN).toBe("empaquetada");
+  });
+
+  it("prefiere la CA de la variable de entorno sobre la empaquetada", async () => {
+    const modulo = await cargarEnv({
+      DATABASE_SSL: "true",
+      DATABASE_SSL_CA: "-----BEGIN CERTIFICATE-----",
+    });
+
+    expect(modulo.env.DATABASE_SSL_CA).toBe("-----BEGIN CERTIFICATE-----");
+    expect(modulo.env.DATABASE_SSL_CA_ORIGEN).toBe("variable");
+  });
+
+  it("trata DATABASE_SSL_CA vacío o en blanco como ausente", async () => {
+    const modulo = await cargarEnv({
+      DATABASE_SSL: "true",
+      DATABASE_SSL_CA: "   ",
+    });
+
+    expect(modulo.env.DATABASE_SSL_CA_ORIGEN).toBe("empaquetada");
+    expect(modulo.env.DATABASE_SSL_CA).toContain("BEGIN CERTIFICATE");
   });
 
   it("no permite desactivar rejectUnauthorized con SSL activado", async () => {

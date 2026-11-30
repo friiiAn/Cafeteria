@@ -7,7 +7,7 @@ import { iniciarNotificacionWorker } from "./workers/notificacionWorker.js";
 async function main(): Promise<void> {
   if (env.DATABASE_SSL) {
     logger.info(
-      `TLS de base de datos habilitado | DATABASE_SSL_CA bytes=${env.DATABASE_SSL_CA?.length ?? 0}`,
+      `TLS de base de datos habilitado | DATABASE_SSL_CA bytes=${env.DATABASE_SSL_CA?.length ?? 0} (${env.DATABASE_SSL_CA_ORIGEN})`,
     );
   }
   await pool.query("SELECT 1");

@@ -1,4 +1,7 @@
 import "dotenv/config";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
 const corsOrigins = z.preprocess(
@@ -50,6 +53,18 @@ if (!parsed.success) {
   throw new Error(`Configuración de entorno inválida -> ${detalles}`);
 }
 
+function caEmpaquetada(): string | null {
+  const desdeModulo = dirname(fileURLToPath(import.meta.url));
+  const candidatos = [
+    resolve(desdeModulo, "../../../certs/tidb-ca.pem"),
+    resolve(desdeModulo, "../../certs/tidb-ca.pem"),
+    resolve(process.cwd(), "certs/tidb-ca.pem"),
+    resolve(process.cwd(), "backend/certs/tidb-ca.pem"),
+  ];
+  const ruta = candidatos.find((candidata) => existsSync(candidata));
+  return ruta ? readFileSync(ruta, "utf8") : null;
+}
+
 const databaseSsl =
   parsed.data.DATABASE_SSL === undefined
     ? parsed.data.NODE_ENV === "production"
@@ -61,7 +76,16 @@ if (databaseSsl && !parsed.data.DATABASE_SSL_REJECT_UNAUTHORIZED) {
   );
 }
 
-if (databaseSsl && !parsed.data.DATABASE_SSL_CA) {
+const caVariable = parsed.data.DATABASE_SSL_CA?.trim() || undefined;
+const caResuelta =
+  caVariable ?? (databaseSsl ? (caEmpaquetada() ?? undefined) : undefined);
+const caOrigen = caVariable
+  ? "variable"
+  : caResuelta
+    ? "empaquetada"
+    : "ausente";
+
+if (databaseSsl && !caResuelta) {
   throw new Error(
     parsed.data.NODE_ENV === "production"
       ? "DATABASE_SSL_CA es obligatorio en producción"
@@ -73,4 +97,9 @@ if (parsed.data.NODE_ENV === "production" && parsed.data.CORS_ORIGIN.includes("*
   throw new Error("CORS_ORIGIN no admite '*' en producción");
 }
 
-export const env = { ...parsed.data, DATABASE_SSL: databaseSsl };
+export const env = {
+  ...parsed.data,
+  DATABASE_SSL: databaseSsl,
+  DATABASE_SSL_CA: caResuelta,
+  DATABASE_SSL_CA_ORIGEN: caOrigen,
+};

@@ -26,7 +26,7 @@ CREATE USER '<PREFIX>.cafeteria_app'@'%' IDENTIFIED BY '<PASSWORD_APP>';
 GRANT SELECT, INSERT, UPDATE, DELETE ON cafe_itsh.* TO '<PREFIX>.cafeteria_app'@'%';
 ```
 
-4. Descargar el **CA bundle** de TiDB Cloud (Connect → CA). Lo usarás en `DATABASE_SSL_CA`.
+4. La CA ya está empaquetada en el repo: `backend/certs/tidb-ca.pem` (ISRG Root X1). `DATABASE_SSL_CA` es opcional; si defines la variable, tiene prioridad sobre la empaquetada.
 
 ## 2. Migraciones (desde tu PC)
 
@@ -96,7 +96,7 @@ Vars:
 | `NODE_ENV` | `production` |
 | `DATABASE_URL` | `mysql://<APP_USER>:<PASS_URLENCODED>@<TIDB_HOST>:4000/cafe_itsh` |
 | `DATABASE_SSL` | `true` |
-| `DATABASE_SSL_CA` | PEM de TiDB en una línea con `\n` |
+| `DATABASE_SSL_CA` | Opcional: por defecto se usa `backend/certs/tidb-ca.pem`; si defines la variable, pega el PEM completo (una línea con `\n` o multilínea) y tiene prioridad |
 | `DATABASE_SSL_REJECT_UNAUTHORIZED` | `true` |
 | `JWT_SECRET` | secreto largo |
 | `VITE_API_URL` | `/api` (mismo origen) |

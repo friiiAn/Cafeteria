@@ -13,8 +13,6 @@ services:
         sync: false
       - key: DATABASE_SSL
         value: "true"
-      - key: DATABASE_SSL_CA
-        sync: false
       - key: DATABASE_SSL_REJECT_UNAUTHORIZED
         value: "true"
       - key: JWT_SECRET

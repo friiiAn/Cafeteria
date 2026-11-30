@@ -22,7 +22,7 @@ API REST del Sistema de Pedidos Anticipados (Node.js LTS + Express + TypeScript 
    | `NODE_ENV` | Entorno | `development` |
    | `PORT` | Puerto de la API | `3000` |
    | `DATABASE_URL` | Cadena de conexión MySQL | `mysql://cafe_admin:cafeContra@127.0.0.1:3306/cafe_itsh` |
-   | `DATABASE_SSL_CA` | PEM de la CA de MySQL con `\n` escapados | (secreto; obligatorio en producción) |
+   | `DATABASE_SSL_CA` | PEM de la CA con `\n` escapados (opcional: usa `certs/tidb-ca.pem` si se omite) | (opcional) |
    | `DATABASE_SSL_REJECT_UNAUTHORIZED` | Verificación de certificado TLS; `false` no está permitido | `true` |
    | `JWT_SECRET` | Clave de firma de JWT | (secreto) |
    | `JWT_EXPIRES_IN` | Vigencia del token | `8h` |
@@ -35,7 +35,7 @@ API REST del Sistema de Pedidos Anticipados (Node.js LTS + Express + TypeScript 
    | `NOTIFICACION_MAX_INTENTOS` | Reintentos máximos de envío | `5` |
    | `NOTIFICACION_POLL_MS` | Frecuencia del worker de notificaciones (ms; `0` lo desactiva) | `15000` |
 
-En producción, `DATABASE_SSL_CA` es obligatoria y la verificación de identidad TLS no puede desactivarse. Consulta `../docs/despliegue-gratuito.md`.
+En producción, la verificación de identidad TLS no puede desactivarse; si `DATABASE_SSL_CA` no está definida, se usa la CA empaquetada en `certs/tidb-ca.pem`. Consulta `../docs/despliegue-render-tidb.md`.
 
 ## Comandos
 
