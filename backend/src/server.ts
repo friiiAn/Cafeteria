@@ -5,6 +5,11 @@ import { logger } from "./utils/logger.js";
 import { iniciarNotificacionWorker } from "./workers/notificacionWorker.js";
 
 async function main(): Promise<void> {
+  if (env.DATABASE_SSL) {
+    logger.info(
+      `TLS de base de datos habilitado | DATABASE_SSL_CA bytes=${env.DATABASE_SSL_CA?.length ?? 0}`,
+    );
+  }
   await pool.query("SELECT 1");
 
   const app = createApp();
@@ -29,5 +34,10 @@ async function main(): Promise<void> {
 
 main().catch((error) => {
   logger.error("No se pudo iniciar el servidor", error);
+  if ((error as { code?: string }).code === "HANDSHAKE_SSL_ERROR") {
+    logger.error(
+      "Fallo el TLS hacia la base de datos: revisa DATABASE_SSL_CA (PEM completo con BEGIN/END CERTIFICATE; acepta una línea con \\n o multilínea) y DATABASE_SSL=true.",
+    );
+  }
   process.exit(1);
 });
