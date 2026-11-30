@@ -51,11 +51,13 @@ npm start         # ejecuta la versión compilada
 
 ## Cuentas iniciales (seed, solo desarrollo)
 
-| Correo | Contraseña | Rol |
-|--------|------------|-----|
-| `admin@itsh.edu.mx` | `admin123` | administrador |
-| `caja@itsh.edu.mx` | `caja123` | cajero |
-| `cocina@itsh.edu.mx` | `cocina123` | cocinero |
+El seed no define correos ni contraseñas por defecto. Configura las seis variables antes de ejecutarlo; si falta alguna, el comando falla.
+
+| Variable de correo | Variable de contraseña | Rol |
+|--------------------|------------------------|-----|
+| `SEED_ADMIN_EMAIL` | `SEED_ADMIN_PASSWORD` | administrador |
+| `SEED_CAJERO_EMAIL` | `SEED_CAJERO_PASSWORD` | cajero |
+| `SEED_COCINERO_EMAIL` | `SEED_COCINERO_PASSWORD` | cocinero |
 
 ## Endpoints (Sprint 1)
 

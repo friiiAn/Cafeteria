@@ -1,16 +1,15 @@
 import mysql from "mysql2/promise";
+import { databaseSslOptions } from "../config/databaseSsl.js";
 import { env } from "../config/env.js";
 
 const databaseUrl = new URL(env.DATABASE_URL);
 const host = databaseUrl.hostname.replace(/^\[|\]$/g, "");
 
-const ssl = env.DATABASE_SSL_CA
-  ? {
-      ca: env.DATABASE_SSL_CA.replace(/\\n/gm, "\n"),
-      rejectUnauthorized: env.DATABASE_SSL_REJECT_UNAUTHORIZED,
-      verifyIdentity: true,
-    }
-  : undefined;
+const ssl = databaseSslOptions({
+  enabled: env.DATABASE_SSL,
+  ca: env.DATABASE_SSL_CA,
+  rejectUnauthorized: env.DATABASE_SSL_REJECT_UNAUTHORIZED,
+});
 
 export const pool = mysql.createPool({
   host,

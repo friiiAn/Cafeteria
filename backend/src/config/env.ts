@@ -26,6 +26,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1, "DATABASE_URL es obligatorio"),
+  DATABASE_SSL: z.enum(["true", "false"]).optional(),
   DATABASE_SSL_CA: z.string().optional(),
   DATABASE_SSL_REJECT_UNAUTHORIZED: booleanoEnv,
   JWT_SECRET: z.string().min(8, "JWT_SECRET debe tener al menos 8 caracteres"),
@@ -49,19 +50,27 @@ if (!parsed.success) {
   throw new Error(`Configuración de entorno inválida -> ${detalles}`);
 }
 
-if (!parsed.data.DATABASE_SSL_REJECT_UNAUTHORIZED) {
+const databaseSsl =
+  parsed.data.DATABASE_SSL === undefined
+    ? parsed.data.NODE_ENV === "production"
+    : parsed.data.DATABASE_SSL === "true";
+
+if (databaseSsl && !parsed.data.DATABASE_SSL_REJECT_UNAUTHORIZED) {
   throw new Error(
     "La verificación de certificados TLS de MySQL no puede desactivarse",
   );
 }
 
-if (parsed.data.NODE_ENV === "production") {
-  if (!parsed.data.DATABASE_SSL_CA) {
-    throw new Error("DATABASE_SSL_CA es obligatorio en producción");
-  }
-  if (parsed.data.CORS_ORIGIN.includes("*")) {
-    throw new Error("CORS_ORIGIN no admite '*' en producción");
-  }
+if (databaseSsl && !parsed.data.DATABASE_SSL_CA) {
+  throw new Error(
+    parsed.data.NODE_ENV === "production"
+      ? "DATABASE_SSL_CA es obligatorio en producción"
+      : "DATABASE_SSL_CA es obligatorio cuando DATABASE_SSL=true",
+  );
 }
 
-export const env = parsed.data;
+if (parsed.data.NODE_ENV === "production" && parsed.data.CORS_ORIGIN.includes("*")) {
+  throw new Error("CORS_ORIGIN no admite '*' en producción");
+}
+
+export const env = { ...parsed.data, DATABASE_SSL: databaseSsl };

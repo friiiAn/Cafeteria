@@ -12,24 +12,32 @@ interface CuentaSeed {
   rol: Rol;
 }
 
+function variableRequerida(nombre: string): string {
+  const valor = process.env[nombre]?.trim();
+  if (!valor) {
+    throw new Error(`${nombre} es obligatorio para ejecutar el seed`);
+  }
+  return valor;
+}
+
 function leerCuentas(): CuentaSeed[] {
   const cuentas: CuentaSeed[] = [
     {
       nombre: "Administrador",
-      correo: process.env.SEED_ADMIN_EMAIL ?? "admin@itsh.edu.mx",
-      password: process.env.SEED_ADMIN_PASSWORD ?? "admin123",
+      correo: variableRequerida("SEED_ADMIN_EMAIL"),
+      password: variableRequerida("SEED_ADMIN_PASSWORD"),
       rol: "administrador",
     },
     {
       nombre: "Cajero",
-      correo: process.env.SEED_CAJERO_EMAIL ?? "caja@itsh.edu.mx",
-      password: process.env.SEED_CAJERO_PASSWORD ?? "caja123",
+      correo: variableRequerida("SEED_CAJERO_EMAIL"),
+      password: variableRequerida("SEED_CAJERO_PASSWORD"),
       rol: "cajero",
     },
     {
       nombre: "Cocinero",
-      correo: process.env.SEED_COCINERO_EMAIL ?? "cocina@itsh.edu.mx",
-      password: process.env.SEED_COCINERO_PASSWORD ?? "cocina123",
+      correo: variableRequerida("SEED_COCINERO_EMAIL"),
+      password: variableRequerida("SEED_COCINERO_PASSWORD"),
       rol: "cocinero",
     },
   ];
