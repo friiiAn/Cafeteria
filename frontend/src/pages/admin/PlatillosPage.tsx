@@ -7,6 +7,7 @@ import { Card, CardBody, CardTitle } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 import { Chip } from "../../components/ui/chip";
+import { ImagenPlatillo } from "../../components/ImagenPlatillo";
 
 export function PlatillosPage() {
   const [platillos, setPlatillos] = useState<Platillo[]>([]);
@@ -260,19 +261,26 @@ export function PlatillosPage() {
           {filtrados.map((platillo) => (
             <Card key={platillo.id} className={!platillo.activo ? "opacity-60" : ""}>
               <CardBody className="space-y-3">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-heading text-lg font-bold text-on-surface">
-                    {platillo.nombre}
-                  </h3>
-                  <Badge
-                    className={
-                      platillo.activo
-                        ? "bg-primary-container text-on-primary-container"
-                        : "bg-surface-container text-on-surface-variant"
-                    }
-                  >
-                    {platillo.activo ? "Activo" : "Inactivo"}
-                  </Badge>
+                <div className="flex items-start gap-3">
+                  <ImagenPlatillo
+                    nombre={platillo.nombre}
+                    categoria={platillo.categoria}
+                    className="h-16 w-16 shrink-0 rounded-lg"
+                  />
+                  <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                    <h3 className="font-heading text-lg font-bold text-on-surface">
+                      {platillo.nombre}
+                    </h3>
+                    <Badge
+                      className={
+                        platillo.activo
+                          ? "bg-primary-container text-on-primary-container"
+                          : "bg-surface-container text-on-surface-variant"
+                      }
+                    >
+                      {platillo.activo ? "Activo" : "Inactivo"}
+                    </Badge>
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge className="bg-secondary-container text-on-secondary-container">

@@ -7,6 +7,7 @@ import { Badge } from "../../components/ui/badge";
 import { Card, CardBody, CardTitle } from "../../components/ui/card";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
+import { ImagenPlatillo } from "../../components/ImagenPlatillo";
 
 interface TarjetaEntradaProps {
   entrada: MenuEntrada;
@@ -31,31 +32,38 @@ function TarjetaEntrada({
   return (
     <Card className={!entrada.disponible ? "opacity-70" : ""}>
       <CardBody className="space-y-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="truncate font-heading text-lg font-bold text-on-surface">
-              {entrada.nombre}
-            </h3>
-            <p className="truncate text-sm text-on-surface-variant">
-              {entrada.categoria ?? "Sin categoría"}
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-pressed={entrada.especial}
-            onClick={() => onEspecial(entrada)}
-            className="shrink-0"
-          >
-            <Badge
-              className={
-                entrada.especial
-                  ? "bg-tertiary-container text-on-tertiary-container"
-                  : "bg-surface-container text-on-surface-variant"
-              }
+        <div className="flex items-start gap-3">
+          <ImagenPlatillo
+            nombre={entrada.nombre}
+            categoria={entrada.categoria}
+            className="h-16 w-16 shrink-0 rounded-lg"
+          />
+          <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="truncate font-heading text-lg font-bold text-on-surface">
+                {entrada.nombre}
+              </h3>
+              <p className="truncate text-sm text-on-surface-variant">
+                {entrada.categoria ?? "Sin categoría"}
+              </p>
+            </div>
+            <button
+              type="button"
+              aria-pressed={entrada.especial}
+              onClick={() => onEspecial(entrada)}
+              className="shrink-0"
             >
-              {entrada.especial ? "Especial" : "Marcar especial"}
-            </Badge>
-          </button>
+              <Badge
+                className={
+                  entrada.especial
+                    ? "bg-tertiary-container text-on-tertiary-container"
+                    : "bg-surface-container text-on-surface-variant"
+                }
+              >
+                {entrada.especial ? "Especial" : "Marcar especial"}
+              </Badge>
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">

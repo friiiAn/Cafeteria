@@ -4,6 +4,7 @@ import { Card, CardBody } from "./ui/card";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Stepper } from "./Stepper";
+import { ImagenPlatillo } from "./ImagenPlatillo";
 
 interface PlatilloCardProps {
   entrada: MenuEntrada;
@@ -22,7 +23,14 @@ export function PlatilloCard({
     entrada.disponible && Boolean(onAgregar || onCambiarCantidad);
 
   return (
-    <Card className={cn("h-full", !entrada.disponible && "opacity-60")}>
+    <Card
+      className={cn("h-full overflow-hidden", !entrada.disponible && "opacity-60")}
+    >
+      <ImagenPlatillo
+        nombre={entrada.nombre}
+        categoria={entrada.categoria}
+        className="aspect-[16/10] w-full"
+      />
       <CardBody className="flex h-full flex-col gap-3">
         <div className="flex items-start justify-between gap-3">
           <h3 className="font-display text-lg font-bold text-on-surface">

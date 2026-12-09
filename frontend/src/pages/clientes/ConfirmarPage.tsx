@@ -6,6 +6,7 @@ import { fechaHoraLocal, formatoMoneda } from "../../lib/utils";
 import type { PedidoDetalle } from "../../types";
 import { Card, CardBody, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
+import { ImagenPlatillo } from "../../components/ImagenPlatillo";
 import { Input } from "../../components/ui/input";
 import { Label } from "../../components/ui/label";
 
@@ -76,6 +77,10 @@ export function ConfirmarPage() {
         <CardBody className="divide-y divide-outline-variant">
           {items.map((item) => (
             <div key={item.menu_dia_id} className="flex items-center gap-3 py-3">
+              <ImagenPlatillo
+                nombre={item.nombre}
+                className="h-12 w-12 shrink-0 rounded-lg"
+              />
               <div className="flex-1">
                 <p className="font-semibold text-on-surface">{item.nombre}</p>
                 <p className="text-sm text-on-surface-variant">

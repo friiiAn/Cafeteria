@@ -6,6 +6,7 @@ import type { PedidoDetalle } from "../../types";
 import { Card, CardBody, CardTitle } from "../../components/ui/card";
 import { Button } from "../../components/ui/button";
 import { Badge } from "../../components/ui/badge";
+import { ImagenPlatillo } from "../../components/ImagenPlatillo";
 
 export function PagoPage() {
   const { id } = useParams<{ id: string }>();
@@ -123,10 +124,16 @@ export function PagoPage() {
             {pedido.items.map((item) => (
               <li
                 key={item.menu_dia_id}
-                className="flex items-center justify-between py-2 text-sm"
+                className="flex items-center justify-between gap-3 py-2 text-sm"
               >
-                <span className="text-on-surface">
-                  {item.cantidad} × {item.nombre}
+                <span className="flex min-w-0 items-center gap-3 text-on-surface">
+                  <ImagenPlatillo
+                    nombre={item.nombre}
+                    className="h-9 w-9 shrink-0 rounded"
+                  />
+                  <span className="truncate">
+                    {item.cantidad} × {item.nombre}
+                  </span>
                 </span>
                 <span className="font-semibold text-primary">
                   {formatoMoneda(item.subtotal)}
