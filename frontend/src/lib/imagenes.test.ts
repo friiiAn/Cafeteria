@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  candidatosDeImagen,
-  imagenDePlatillo,
-  slugPlatillo,
-} from "./imagenes";
+import { imagenDePlatillo, slugPlatillo } from "./imagenes";
 
 describe("slugPlatillo", () => {
   it("convierte espacios a guiones y pasa a minúsculas", () => {
@@ -30,24 +26,15 @@ describe("slugPlatillo", () => {
 });
 
 describe("imagenDePlatillo", () => {
-  it("usa png por defecto dentro de la carpeta pública", () => {
+  it("devuelve la ruta .webp dentro de la carpeta pública", () => {
     expect(imagenDePlatillo("Café de olla")).toBe(
-      "/images/platillos/cafe-de-olla.png",
+      "/images/platillos/cafe-de-olla.webp",
     );
   });
 
-  it("acepta otra extensión", () => {
-    expect(imagenDePlatillo("Café de olla", "jpg")).toBe(
-      "/images/platillos/cafe-de-olla.jpg",
+  it("usa el slug del nombre con acentos", () => {
+    expect(imagenDePlatillo("Gordita de chicharrón")).toBe(
+      "/images/platillos/gordita-de-chicharron.webp",
     );
-  });
-});
-
-describe("candidatosDeImagen", () => {
-  it("devuelve png primero y jpg como respaldo", () => {
-    expect(candidatosDeImagen("Café de olla")).toEqual([
-      "/images/platillos/cafe-de-olla.png",
-      "/images/platillos/cafe-de-olla.jpg",
-    ]);
   });
 });

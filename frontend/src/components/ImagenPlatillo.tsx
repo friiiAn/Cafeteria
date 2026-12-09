@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { candidatosDeImagen } from "../lib/imagenes";
+import { imagenDePlatillo } from "../lib/imagenes";
 import { cn } from "../lib/utils";
 
 interface ImagenPlatilloProps {
@@ -13,23 +13,19 @@ function iconoCategoria(categoria?: string | null): string {
 }
 
 /**
- * Imagen de un platillo por convención de nombre (`/images/platillos/{slug}`).
- * Intenta `.png` y luego `.jpg`; si ninguna existe, muestra un placeholder
- * con el ícono de la categoría para que la tarjeta nunca se vea rota.
+ * Imagen de un platillo por convención de nombre
+ * (`/images/platillos/{slug}.webp`). Si el archivo no existe, muestra un
+ * placeholder con el ícono de la categoría para que la tarjeta nunca se vea
+ * rota.
  */
 export function ImagenPlatillo({
   nombre,
   categoria,
   className,
 }: ImagenPlatilloProps) {
-  const [estado, setEstado] = useState(() => ({ nombre, intento: 0 }));
-  if (estado.nombre !== nombre) {
-    setEstado({ nombre, intento: 0 });
-  }
+  const [fallo, setFallo] = useState<string | null>(null);
 
-  const candidatos = candidatosDeImagen(nombre);
-
-  if (estado.intento >= candidatos.length) {
+  if (fallo === nombre) {
     return (
       <div
         role="img"
@@ -48,16 +44,11 @@ export function ImagenPlatillo({
 
   return (
     <img
-      src={candidatos[estado.intento]}
+      key={nombre}
+      src={imagenDePlatillo(nombre)}
       alt={nombre}
       loading="lazy"
-      onError={() =>
-        setEstado((actual) =>
-          actual.nombre === nombre
-            ? { ...actual, intento: actual.intento + 1 }
-            : actual,
-        )
-      }
+      onError={() => setFallo(nombre)}
       className={cn("object-cover", className)}
     />
   );
